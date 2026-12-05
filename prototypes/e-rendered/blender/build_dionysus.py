@@ -1298,7 +1298,7 @@ def _layers():
         if depth == 0: return json.loads(t_[:i + 1])
 LAY = _layers()
 HJ = LAY['touch']['honey']
-JAR_MOUTH = (HJ['x'] + HJ['w'] * 0.5, HJ['y'] + HJ['h'] * 0.295)   # the top of the jar's cloth cover, where the dipper comes out
+JAR_MOUTH = (HJ['x'] + HJ['w'] * 0.5, HJ['y'] + HJ['h'] * 0.405)   # the glass jar's open mouth (its rim, in img/touch-honey.webp)
 COUNTER_Y = LAY.get('counterBackY', 629.9)                          # the app clips him below this
 DRINK = (CX, COUNTER_Y + 10)                                         # app.js: the drink glass stands here (base centre), rim ~50 above
 D_HAND = -1.3                                                        # hands over the counter, in front of his chest
@@ -1516,7 +1516,7 @@ def L_dip(t, pr):
     jx, jy = JAR_MOUTH
     # (fist x, fist y, staff angle from straight down toward his left, fist-to-tip length), world units
     k = [(0.0, (CX - 100, 560, 4, 80)), (0.06, (CX - 104, 566, 4, 80)),
-         (0.22, (jx - 4, 500, 8, 78)), (0.3, (jx - 6, 530, 7, 84), 'h'), (0.36, (jx - 4, 522, 9, 82)), (0.42, (jx - 6, 531, 7, 84), 'h'),
+         (0.22, (jx - 4, 504, 8, 80)), (0.3, (jx - 6, 532, 6, 94), 'h'), (0.36, (jx - 4, 524, 8, 92)), (0.42, (jx - 6, 533, 6, 94), 'h'),
          (0.52, (jx + 4, 478, 12, 80)), (0.6, (jx + 44, 466, 24, 84)), (0.68, (CX - 112, 482, 38, 94)),
          (0.75, (CX - 92, 508, 48, 114)), (0.786, (CX - 90, 516, 50, 123), 'h'), (0.89, (CX - 89, 512, 50, 122)),
          (1.0, (CX - 90, 516, 50, 123), 'h')]
