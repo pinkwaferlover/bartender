@@ -295,6 +295,7 @@ function SvgDio(root) {
    manifest: { rect: [x, y, w, h] in world units (where the rendered frames sit),
                head: [x, y, w, h] (for the speech bubble),
                loops: { polish: { frames: ["a.webp", ...], fps: 12, hold: 8 } | { video: "polish.webm", hold: 1.6 }, ... },
+                        (a loop may carry its own rect, when its finish was rendered at another size)
                         the default finish, painted marble (Q8)
                finishes: { white: { loops: { ...the same names } }, living: { loops: { ... } } } }
    idle (polish) and story repeat whole. A recipe step plays its loop for at least ACT_S seconds and at least
@@ -330,6 +331,12 @@ function LoopDio(root) {
   const firstFrames = set => DIO_LOOPS.map(n => pick(set, n)).filter(p => p && p.L.frames).map(p => p.L.frames[startF(p.L)]);
   const framesFor = (set, name) => { const p = pick(set, name); return p && p.L.frames ? (RM ? [p.L.frames[startF(p.L)]] : p.L.frames) : []; };
   function show(src) { if (imgEl) imgEl.setAttribute('href', src); }
+  // where a loop's frames sit: its own rect if it has one (a finish rendered at another size), else the manifest's
+  const rectOf = L => (L && L.rect) || M.rect;
+  function place(L) {
+    if (!imgEl) return; const [x, y, w, h] = rectOf(L);
+    imgEl.setAttribute('x', x - OX); imgEl.setAttribute('y', y - OY); imgEl.setAttribute('width', w); imgEl.setAttribute('height', h);
+  }
   function hitPath() {   // taps land on his shape, not on the frame's transparent box (which would cover the shelf behind him)
     const [, y, , h] = M.rect, hd = M.head, hit = document.createElementNS(NS, 'path');
     const hx = hd[0] + hd[2] / 2 - OX, hy = hd[1] - OY;
@@ -338,7 +345,7 @@ function LoopDio(root) {
     const tmp = root.querySelector('#dioHit'); if (tmp) tmp.style.display = 'none';   // index.html's stand-in while loading
   }
   function build(L) {   // the <image> (or video) for a loop
-    const [x, y, w, h] = M.rect;
+    const [x, y, w, h] = rectOf(L);
     if (L.video) {
       g.innerHTML = '';
       const fo = document.createElementNS(NS, 'foreignObject'); fo.setAttribute('x', x - OX); fo.setAttribute('y', y - OY); fo.setAttribute('width', w); fo.setAttribute('height', h);
@@ -367,7 +374,7 @@ function LoopDio(root) {
     const p = pick(S, name); if (!p) return;
     if (cur && cur.real !== p.name) crossfade();
     cur = { name, L: p.L, real: p.name, oneShot }; f = 0; ft = 0; actT = 0; waiting = false;
-    build(cur.L);
+    build(cur.L); place(cur.L);
     if (cur.L.frames) { if (!RM) cur.L.frames.forEach(preload); f = startF(cur.L); show(cur.L.frames[f]); }
   }
   // swap to the frame set of `k` in place, keeping the loop, its frame and its step state (oneShot, waiting, actT)
@@ -377,7 +384,7 @@ function LoopDio(root) {
     const p = pick(S, cur.name); if (!p) return;
     const wasVideo = !!cur.L.video; cur.L = p.L; cur.real = p.name;
     if (p.L.video || wasVideo) { build(p.L); if (p.L.video) return; }
-    f = RM ? still(p.L) : Math.min(f, p.L.frames.length - 1); show(p.L.frames[f]);
+    place(p.L); f = RM ? still(p.L) : Math.min(f, p.L.frames.length - 1); show(p.L.frames[f]);
   }
   function switchTo(k) {   // lazy: wait for the new finish's frames for the current loop, then swap
     want = k;
